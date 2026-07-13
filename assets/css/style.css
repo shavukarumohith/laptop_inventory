@@ -1,0 +1,57 @@
+/* Google Font */
+
+body{
+
+    font-family: 'Poppins', sans-serif;
+
+    background:#f4f6f9;
+
+    margin:0;
+
+    padding:0;
+
+}
+
+/* Remove Link Underline */
+
+a{
+
+    text-decoration:none;
+
+}
+
+/* Card Shadow */
+
+.card{
+
+    border:none;
+
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+
+}
+
+/* Navbar */
+
+.navbar{
+
+    background:white;
+
+}
+
+/* Sidebar */
+
+.sidebar{
+
+    min-height:100vh;
+
+}
+
+/* Dashboard Title */
+
+.page-title{
+
+    font-size:28px;
+
+    font-weight:600;
+
+}
