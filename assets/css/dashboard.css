@@ -152,3 +152,57 @@ body{
 .dashboard-card i{
     opacity:0.8;
 }
+
+/* ==========================
+   TABLE
+========================== */
+
+.table{
+
+    vertical-align:middle;
+
+}
+
+.table th{
+
+    font-weight:600;
+
+}
+
+.table td{
+
+    font-size:15px;
+
+}
+
+/* ==========================
+   SEARCH BOX
+========================== */
+
+.form-control{
+
+    border-radius:10px;
+
+}
+
+/* ==========================
+   BUTTONS
+========================== */
+
+.btn{
+
+    border-radius:10px;
+
+}
+
+/* ==========================
+   CARD
+========================== */
+
+.card{
+
+    border:none;
+
+    border-radius:15px;
+
+}
