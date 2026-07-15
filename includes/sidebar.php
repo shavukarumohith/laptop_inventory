@@ -20,42 +20,42 @@
             Dashboard
         </a>
 
-        <a href="#">
+        <a href="../pages/laptops.php">
             <i class="bi bi-pc-display"></i>
             Laptops
         </a>
 
-        <a href="#">
+        <a href="../pages/assignments.php">
             <i class="bi bi-person-check"></i>
             Assignments
         </a>
 
-        <a href="#">
+        <a href="../pages/transfer.php">
             <i class="bi bi-arrow-left-right"></i>
             Transfers
         </a>
 
-        <a href="#">
+        <a href="../pages/returns.php">
             <i class="bi bi-arrow-return-left"></i>
             Returns
         </a>
 
-        <a href="#">
+        <a href="../pages/maintenance.php">
             <i class="bi bi-tools"></i>
             Maintenance
         </a>
 
-        <a href="#">
+        <a href="../pages/reports.php">
             <i class="bi bi-file-earmark-bar-graph"></i>
             Reports
         </a>
 
-        <a href="#">
+        <a href="../pages/activity-logs.php">
             <i class="bi bi-clock-history"></i>
             Activity Logs
         </a>
 
-        <a href="#">
+        <a href="../pages/settings.php">
             <i class="bi bi-gear"></i>
             Settings
         </a>
