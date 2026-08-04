@@ -25,12 +25,17 @@
             Laptops
         </a>
 
+        <a href="../pages/users.php">
+    <i class="bi bi-people"></i>
+    Users
+</a>
+
         <a href="../pages/assignments.php">
             <i class="bi bi-person-check"></i>
             Assignments
         </a>
 
-        <a href="../pages/transfer.php">
+        <a href="../pages/transfers.php">
             <i class="bi bi-arrow-left-right"></i>
             Transfers
         </a>

@@ -206,3 +206,18 @@ body{
     border-radius:15px;
 
 }
+/* Search Section */
+
+.card-header .form-label{
+    font-size:14px;
+    font-weight:600;
+}
+
+.card-header .btn{
+    height:38px;
+}
+
+.card-header input,
+.card-header select{
+    border-radius:8px;
+}

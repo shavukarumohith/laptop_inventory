@@ -1,4 +1,21 @@
-<?php include("../includes/header.php"); ?>
+<?php
+
+include("../config/database.php");
+include("../includes/header.php");
+
+// Total Laptops
+$totalLaptops = $conn->query("SELECT COUNT(*) FROM laptops")->fetchColumn();
+
+// Available
+$available = $conn->query("SELECT COUNT(*) FROM laptops WHERE status='Available'")->fetchColumn();
+
+// Assigned
+$assigned = $conn->query("SELECT COUNT(*) FROM laptops WHERE status='Assigned'")->fetchColumn();
+
+// Maintenance
+$maintenance = $conn->query("SELECT COUNT(*) FROM laptops WHERE status='Maintenance'")->fetchColumn();
+
+?>
 
 <div class="wrapper">
 
@@ -23,7 +40,7 @@
                             <div class="d-flex justify-content-between">
                                 <div>
                                     <h6>Total Laptops</h6>
-                                    <h2>150</h2>
+                                    <h2><?= $totalLaptops; ?></h2>
                                 </div>
                                 <i class="bi bi-laptop display-5"></i>
                             </div>
@@ -38,7 +55,7 @@
                             <div class="d-flex justify-content-between">
                                 <div>
                                     <h6>Available</h6>
-                                    <h2>95</h2>
+                                    <h2><?= $available; ?></h2>
                                 </div>
                                 <i class="bi bi-check-circle display-5"></i>
                             </div>
@@ -53,7 +70,7 @@
                             <div class="d-flex justify-content-between">
                                 <div>
                                     <h6>Assigned</h6>
-                                    <h2>40</h2>
+                                    <h2><?= $assigned; ?></h2>
                                 </div>
                                 <i class="bi bi-person-workspace display-5"></i>
                             </div>
@@ -68,7 +85,7 @@
                             <div class="d-flex justify-content-between">
                                 <div>
                                     <h6>Maintenance</h6>
-                                    <h2>15</h2>
+                                    <h2><?= $maintenance; ?></h2>
                                 </div>
                                 <i class="bi bi-tools display-5"></i>
                             </div>

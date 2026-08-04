@@ -1,4 +1,74 @@
-<?php include("../includes/header.php"); ?>
+<?php
+include("../config/database.php");
+include("../includes/header.php");
+
+// Fetch all laptops
+// $stmt = $conn->query("SELECT * FROM laptops ORDER BY id DESC");
+// $laptops = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$search = $_GET['search'] ?? '';
+$status = $_GET['status'] ?? '';
+
+$search = $_GET['search'] ?? '';
+$status = $_GET['status'] ?? '';
+
+$limit = 10;
+
+$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+
+if ($page < 1) {
+    $page = 1;
+}
+
+$offset = ($page - 1) * $limit;
+
+$sql = "SELECT * FROM laptops WHERE 1";
+$countSql = "SELECT COUNT(*) FROM laptops WHERE 1";
+
+$params = [];
+
+if (!empty($search)) {
+
+    $sql .= " AND (
+        serial_number LIKE ?
+        OR manufacturer LIKE ?
+        OR model LIKE ?
+    )";
+
+    $countSql .= " AND (
+        serial_number LIKE ?
+        OR manufacturer LIKE ?
+        OR model LIKE ?
+    )";
+
+    $term = "%$search%";
+
+    $params[] = $term;
+    $params[] = $term;
+    $params[] = $term;
+}
+
+if (!empty($status)) {
+
+    $sql .= " AND status=?";
+    $countSql .= " AND status=?";
+
+    $params[] = $status;
+}
+
+$countStmt = $conn->prepare($countSql);
+$countStmt->execute($params);
+
+$totalRecords = $countStmt->fetchColumn();
+
+$totalPages = ceil($totalRecords / $limit);
+
+$sql .= " ORDER BY id DESC LIMIT $limit OFFSET $offset";
+
+$stmt = $conn->prepare($sql);
+$stmt->execute($params);
+
+$laptops = $stmt->fetchAll(PDO::FETCH_ASSOC);
+?>
 
 <div class="wrapper">
 
@@ -10,27 +80,29 @@
 
         <div class="container-fluid mt-4">
 
-            <!-- Breadcrumb -->
-            <nav aria-label="breadcrumb">
-
-                <ol class="breadcrumb">
-
-                    <li class="breadcrumb-item">
-                        <a href="dashboard.php">Dashboard</a>
-                    </li>
-
-                    <li class="breadcrumb-item active">
-                        Laptops
-                    </li>
-
-                </ol>
-
-            </nav>
-
-            <!-- Page Header -->
             <div class="d-flex justify-content-between align-items-center mb-4">
 
-                <h2>Laptop Management</h2>
+                <div>
+
+                    <h2 class="fw-bold">Laptop Management</h2>
+
+                    <nav>
+
+                        <ol class="breadcrumb">
+
+                            <li class="breadcrumb-item">
+                                <a href="dashboard.php">Dashboard</a>
+                            </li>
+
+                            <li class="breadcrumb-item active">
+                                Laptops
+                            </li>
+
+                        </ol>
+
+                    </nav>
+
+                </div>
 
                 <a href="add-laptop.php" class="btn btn-primary">
 
@@ -41,173 +113,246 @@
                 </a>
 
             </div>
+            <!-- #### -->
+            <div class="card shadow-sm">
+
+<div class="card-header bg-white">
+
+    <form method="GET">
+
+        <div class="row align-items-end g-3">
 
             <!-- Search -->
-            <div class="card shadow-sm mb-4">
+            <div class="col-lg-5 col-md-12">
 
-                <div class="card-body">
+                <label class="form-label fw-semibold">Search Laptop</label>
 
-                    <div class="row">
-
-                        <div class="col-md-4">
-
-                            <input
-                                type="text"
-                                class="form-control"
-                                placeholder="Search by Serial Number">
-
-                        </div>
-
-                    </div>
-
-                </div>
+                <input
+                    type="text"
+                    name="search"
+                    class="form-control"
+                    placeholder="Serial Number / Manufacturer / Model"
+                    value="<?= isset($_GET['search']) ? htmlspecialchars($_GET['search']) : '' ?>">
 
             </div>
 
-            <!-- Laptop Table -->
+            <!-- Status -->
+            <div class="col-lg-3 col-md-6">
 
-            <div class="card shadow-sm">
+                <label class="form-label fw-semibold">Status</label>
 
-                <div class="card-header bg-primary text-white">
+                <select name="status" class="form-select">
 
-                    <h5 class="mb-0">
+                    <option value="">All Status</option>
 
-                        Laptop Inventory
+                    <option value="Available"
+                        <?= (isset($_GET['status']) && $_GET['status']=="Available") ? "selected" : "" ?>>
+                        Available
+                    </option>
 
-                    </h5>
+                    <option value="Assigned"
+                        <?= (isset($_GET['status']) && $_GET['status']=="Assigned") ? "selected" : "" ?>>
+                        Assigned
+                    </option>
 
-                </div>
+                    <option value="Maintenance"
+                        <?= (isset($_GET['status']) && $_GET['status']=="Maintenance") ? "selected" : "" ?>>
+                        Maintenance
+                    </option>
 
-                <div class="card-body">
+                </select>
 
-                    <div class="table-responsive">
+            </div>
 
-                        <table class="table table-hover align-middle">
+            <!-- Search Button -->
+            <div class="col-lg-2 col-md-3 d-grid">
 
-                            <thead class="table-light">
+                <button type="submit" class="btn btn-primary">
 
-                                <tr>
+                    <i class="bi bi-search"></i>
 
-                                    <th>#</th>
-                                    <th>Serial No</th>
-                                    <th>Brand</th>
-                                    <th>Model</th>
-                                    <th>Processor</th>
-                                    <th>RAM</th>
-                                    <th>Status</th>
-                                    <th>Action</th>
+                    Search
 
-                                </tr>
+                </button>
 
-                            </thead>
+            </div>
 
-                            <tbody>
+            <!-- Reset Button -->
+            <div class="col-lg-2 col-md-3 d-grid">
 
-                                <tr>
+                <a href="laptops.php" class="btn btn-outline-secondary">
 
-                                    <td>1</td>
+                    <i class="bi bi-arrow-clockwise"></i>
 
-                                    <td>LAP001</td>
+                    Reset
 
-                                    <td>Dell</td>
-
-                                    <td>Latitude 5420</td>
-
-                                    <td>Intel i5</td>
-
-                                    <td>16 GB</td>
-
-                                    <td>
-
-                                        <span class="badge bg-success">
-
-                                            Available
-
-                                        </span>
-
-                                    </td>
-
-                                    <td>
-
-                                        <button class="btn btn-info btn-sm">
-
-                                            <i class="bi bi-eye"></i>
-
-                                        </button>
-
-                                        <a href="edit-laptop.php"
-                                           class="btn btn-warning btn-sm">
-
-                                            <i class="bi bi-pencil"></i>
-
-                                        </a>
-
-                                        <button class="btn btn-danger btn-sm">
-
-                                            <i class="bi bi-trash"></i>
-
-                                        </button>
-
-                                    </td>
-
-                                </tr>
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                    <nav class="mt-3">
-
-                        <ul class="pagination justify-content-end">
-
-                            <li class="page-item disabled">
-
-                                <a class="page-link">
-
-                                    Previous
-
-                                </a>
-
-                            </li>
-
-                            <li class="page-item active">
-
-                                <a class="page-link">
-
-                                    1
-
-                                </a>
-
-                            </li>
-
-                            <li class="page-item">
-
-                                <a class="page-link">
-
-                                    Next
-
-                                </a>
-
-                            </li>
-
-                        </ul>
-
-                    </nav>
-
-                </div>
+                </a>
 
             </div>
 
         </div>
 
+    </form>
+
+</div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-primary">
+
+                <tr>
+
+                    <!-- <th>ID</th> -->
+                     <th>#</th>
+                    <th>Serial Number</th>
+                    <th>Manufacturer</th>
+                    <th>Model</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+<?php
+$sr = ($page - 1) * $limit + 1;
+?>
+
+<?php foreach($laptops as $row): ?>
+
+                <tr>
+
+                    <!-- <td><?= $row['id']; ?></td> -->
+                     <td><?= $sr++; ?></td>
+
+                    <td><?= htmlspecialchars($row['serial_number']); ?></td>
+
+                    <td><?= htmlspecialchars($row['manufacturer']); ?></td>
+
+                    <td><?= htmlspecialchars($row['model']); ?></td>
+
+                    <td><?= htmlspecialchars($row['location']); ?></td>
+
+                    <td>
+
+                        <?php
+
+                        if($row['status']=="Available"){
+
+                            echo '<span class="badge bg-success">Available</span>';
+
+                        }
+
+                        elseif($row['status']=="Assigned"){
+
+                            echo '<span class="badge bg-warning text-dark">Assigned</span>';
+
+                        }
+
+                        else{
+
+                            echo '<span class="badge bg-danger">Maintenance</span>';
+
+                        }
+
+                        ?>
+
+                    </td>
+
+                    <td>
+
+                        <!-- <button class="btn btn-warning btn-sm">
+
+                            <i class="bi bi-pencil-square"></i>
+
+                        </button> -->
+                        <a href="edit-laptop.php?id=<?= $row['id']; ?>" class="btn btn-warning btn-sm">
+
+    <i class="bi bi-pencil-square"></i>
+
+</a>
+
+                        <!-- <button class="btn btn-danger btn-sm">
+
+                            <i class="bi bi-trash"></i>
+
+                        </button> -->
+                        <a href="delete-laptop.php?id=<?= $row['id']; ?>"
+   class="btn btn-danger btn-sm"
+   onclick="return confirm('Are you sure you want to delete this laptop?');">
+
+    <i class="bi bi-trash"></i>
+
+</a>
+
+                    </td>
+
+                </tr>
+
+                <?php endforeach; ?>
+
+            </tbody>
+
+        </table>
+        <nav class="mt-4">
+
+    <ul class="pagination justify-content-center">
+
+        <?php if($page > 1): ?>
+
+        <li class="page-item">
+            <a class="page-link"
+               href="?page=<?= $page-1 ?>&search=<?= urlencode($search) ?>&status=<?= urlencode($status) ?>">
+                <i class="bi bi-chevron-left"></i> Previous
+            </a>
+        </li>
+
+        <?php endif; ?>
+
+        <?php for($i=1; $i<=$totalPages; $i++): ?>
+
+        <li class="page-item <?= ($page==$i)?'active':'' ?>">
+            <a class="page-link"
+               href="?page=<?= $i ?>&search=<?= urlencode($search) ?>&status=<?= urlencode($status) ?>">
+                <?= $i ?>
+            </a>
+        </li>
+
+        <?php endfor; ?>
+
+        <?php if($page < $totalPages): ?>
+
+        <li class="page-item">
+            <a class="page-link"
+               href="?page=<?= $page+1 ?>&search=<?= urlencode($search) ?>&status=<?= urlencode($status) ?>">
+                Next <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+
+        <?php endif; ?>
+
+    </ul>
+
+</nav>
+
     </div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
-
 </html>
