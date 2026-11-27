@@ -1,12 +1,14 @@
+<?php include("../includes/auth.php"); ?>
 <?php
 
 include("../config/database.php");
+require_once("../includes/csrf.php");
 include("../includes/header.php");
 
 // Search & Filter
 $search = $_GET['search'] ?? '';
 
-$limit = 10;
+$limit = 5;
 $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
 
 if ($page < 1) {
@@ -26,7 +28,12 @@ $sql = "SELECT
             ON assignments.laptop_id = laptops.id
         INNER JOIN users
             ON assignments.user_id = users.id
-        WHERE 1";
+        WHERE laptops.status = 'Assigned'
+          AND assignments.id = (
+              SELECT MAX(a2.id)
+              FROM assignments a2
+              WHERE a2.laptop_id = assignments.laptop_id
+          )";
 
 $countSql = "SELECT COUNT(*)
              FROM assignments
@@ -34,7 +41,12 @@ $countSql = "SELECT COUNT(*)
                  ON assignments.laptop_id = laptops.id
              INNER JOIN users
                  ON assignments.user_id = users.id
-             WHERE 1";
+             WHERE laptops.status = 'Assigned'
+               AND assignments.id = (
+                   SELECT MAX(a2.id)
+                   FROM assignments a2
+                   WHERE a2.laptop_id = assignments.laptop_id
+               )";
 
 $params = [];
 
@@ -85,20 +97,8 @@ $assignments = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <!-- Page Heading -->
     <div class="d-flex justify-content-between align-items-center mb-4">
 
-        <div>
+               <div>
             <h2 class="fw-bold">Assignments</h2>
-
-            <nav>
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item">
-                        <a href="dashboard.php">Dashboard</a>
-                    </li>
-
-                    <li class="breadcrumb-item active">
-                        Assignments
-                    </li>
-                </ol>
-            </nav>
         </div>
 
         <a href="add-assignment.php" class="btn btn-primary">
@@ -106,6 +106,7 @@ $assignments = $stmt->fetchAll(PDO::FETCH_ASSOC);
             Assign Laptop
         </a>
 
+        
     </div>
 
     <!-- Search Card -->
@@ -181,7 +182,7 @@ $assignments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <tr>
 
-                            <th>#</th>
+                            <th>S.No</th>
                             <th>Serial Number</th>
                             <th>Employee</th>
                             <th>Assigned Date</th>
@@ -195,7 +196,8 @@ $assignments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <tbody>
 
                     <?php
-                    $sr = ($page - 1) * $limit + 1;
+                    $sr = 1;
+                    
                     ?>
 
                     <?php foreach($assignments as $row): ?>
@@ -225,13 +227,14 @@ $assignments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                                 </a>
 
-                                <a href="delete-assignment.php?id=<?= $row['id']; ?>"
-                                   class="btn btn-danger btn-sm"
-                                   onclick="return confirm('Delete this assignment?');">
-
-                                    <i class="bi bi-trash"></i>
-
-                                </a>
+                                <form action="delete-assignment.php" method="POST" style="display:inline"
+      onsubmit="return confirmDelete(this, 'Delete this assignment?');">
+    <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+    <?= csrf_field() ?>
+    <button type="submit" class="btn btn-danger btn-sm">
+        <i class="bi bi-trash"></i>
+    </button>
+</form>
 
                             </td>
 
@@ -251,7 +254,7 @@ $assignments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             <nav>
 
-                <ul class="pagination justify-content-center mb-0">
+                                    <ul class="pagination justify-content-end mb-0">
 
                     <?php if($page>1): ?>
 

@@ -1,3 +1,19 @@
+/* Smooth fade-in when a page loads */
+.main-content {
+    animation: pageFadeIn 0.35s ease-out;
+}
+
+@keyframes pageFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 /* ==============================
    PAGE LAYOUT
 ============================== */
@@ -21,7 +37,7 @@ body{
 
     height:100vh;
 
-    background:#0d6efd;
+    background: linear-gradient(180deg, #0b3d91 0%, #0d6efd 100%);
 
     position:fixed;
 
@@ -76,6 +92,23 @@ body{
 
     color:#0d6efd;
 
+}
+
+.sidebar-menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar-menu::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar-menu::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+}
+
+.sidebar-menu::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
 }
 
 .sidebar-footer{
@@ -142,6 +175,10 @@ body{
 .dashboard-card:hover{
     transform:translateY(-5px);
     box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+.dashboard-card {
+    border: 1px solid rgba(0,0,0,0.06);
 }
 
 .dashboard-card h2{
@@ -220,4 +257,242 @@ body{
 .card-header input,
 .card-header select{
     border-radius:8px;
+}
+.sidebar-header {
+    padding: 15px 10px;
+    text-align: center;
+}
+
+/* Button hover lift */
+.btn {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+/* Table row hover glow */
+.table-hover > tbody > tr {
+    transition: background-color 0.15s ease;
+}
+
+/* Card hover lift (in case not already applied everywhere) */
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Loading spinner shown briefly on form submit */
+.btn.btn-loading {
+    pointer-events: none;
+    opacity: 0.75;
+}
+
+.btn.btn-loading::after {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-left: 8px;
+    border: 2px solid rgba(255,255,255,0.5);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: btnSpin 0.6s linear infinite;
+    vertical-align: middle;
+}
+
+@keyframes btnSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* Dashboard: top title + cards stay fixed while scrolling */
+.dashboard-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #f4f6f9;
+    padding: 8px 12px 0 12px;
+    margin: 0 -12px;
+    box-shadow: 0 8px 10px -8px rgba(0, 0, 0, 0.18);
+}
+
+/* Unassigned lists: show 3 rows, slow auto-scroll, pause on hover */
+.auto-scroll {
+    height: 96px;
+    overflow: hidden;
+    position: relative;
+}
+
+.auto-scroll-item {
+    height: 32px;
+    line-height: 32px;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.auto-scroll-inner {
+    animation: autoScrollUp var(--dur, 12s) linear infinite;
+}
+
+.auto-scroll:hover .auto-scroll-inner {
+    animation-play-state: paused;
+}
+
+@keyframes autoScrollUp {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-50%); }
+}
+
+/* Copyright footer at the bottom of every page */
+.main-content {
+    position: relative;
+    min-height: 100vh;
+    padding-bottom: 70px;
+}
+
+.main-content::after {
+    content: "© 2026 Laptop Inventory Management System. All rights reserved.";
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    text-align: center;
+    font-size: 13px;
+    color: #6c757d;
+}
+
+
+
+/* ============================================================
+   GLASSMORPHISM  (add at the very end of dashboard.css)
+   ============================================================ */
+
+/* Soft coloured background so the glass has something to blur */
+body {
+    background:
+        radial-gradient(circle at 12% 18%, rgba(13, 110, 253, 0.20), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(111, 66, 193, 0.18), transparent 42%),
+        radial-gradient(circle at 72% 88%, rgba(32, 201, 151, 0.16), transparent 42%),
+        #eef2f9;
+    background-attachment: fixed;
+}
+
+[data-bs-theme="dark"] body {
+    background:
+        radial-gradient(circle at 12% 18%, rgba(13, 110, 253, 0.28), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(111, 66, 193, 0.25), transparent 42%),
+        radial-gradient(circle at 72% 88%, rgba(32, 201, 151, 0.18), transparent 42%),
+        #0f172a;
+    background-attachment: fixed;
+}
+
+/* Glass cards */
+.card {
+    background: rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 8px 28px rgba(31, 38, 135, 0.10);
+}
+
+.card .card-header,
+.card .card-footer {
+    background: transparent !important;
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+[data-bs-theme="dark"] .card {
+    background: rgba(30, 41, 59, 0.55);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+[data-bs-theme="dark"] .card .card-header,
+[data-bs-theme="dark"] .card .card-footer { border-color: rgba(255, 255, 255, 0.1); }
+
+/* Let the glass show through tables */
+.table { --bs-table-bg: transparent; }
+.table-primary { --bs-table-bg: rgba(13, 110, 253, 0.14); }
+
+/* Tinted summary cards stay colourful but see-through */
+[style*="#eef2ff"] { background: rgba(238, 242, 255, 0.65) !important; }
+[style*="#eafaf1"] { background: rgba(234, 250, 241, 0.65) !important; }
+[style*="#fff8e6"] { background: rgba(255, 248, 230, 0.65) !important; }
+[style*="#fdeeee"] { background: rgba(253, 238, 238, 0.65) !important; }
+
+/* Top bar. The z-index keeps the Admin menu above the page content */
+.navbar {
+    position: relative;
+    z-index: 1030;
+    background: rgba(255, 255, 255, 0.55) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+[data-bs-theme="dark"] .navbar {
+    background: rgba(30, 41, 59, 0.55) !important;
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Fixed dashboard header */
+.dashboard-sticky {
+    background: rgba(238, 242, 249, 0.70);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+[data-bs-theme="dark"] .dashboard-sticky { background: rgba(15, 23, 42, 0.70); }
+
+/* Left menu */
+.sidebar {
+    background: linear-gradient(180deg, rgba(11, 61, 145, 0.85), rgba(13, 110, 253, 0.70));
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-right: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* Form fields, menus, messages and dialogs */
+.form-control,
+.form-select {
+    background-color: rgba(255, 255, 255, 0.6);
+    border-color: rgba(255, 255, 255, 0.7);
+}
+
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.dropdown-menu,
+.app-toast,
+.confirm-modal-box {
+    background: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+[data-bs-theme="dark"] .dropdown-menu,
+[data-bs-theme="dark"] .app-toast,
+[data-bs-theme="dark"] .confirm-modal-box {
+    background: rgba(30, 41, 59, 0.82);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Older browsers without blur support: more solid */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .card, .navbar, .dropdown-menu, .app-toast, .confirm-modal-box { background: rgba(255, 255, 255, 0.92) !important; }
+    [data-bs-theme="dark"] .card, [data-bs-theme="dark"] .navbar { background: rgba(30, 41, 59, 0.95) !important; }
 }

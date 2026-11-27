@@ -1,6 +1,9 @@
+<?php include("../includes/auth.php"); ?>
 <?php
 
 include("../config/database.php");
+require_once("../includes/csrf.php");
+csrf_verify();
 
 // Check if ID is provided
 if (!isset($_GET['id'])) {
@@ -71,12 +74,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $id
     ]);
 
-    echo "<script>
-            alert('Laptop Updated Successfully');
-            window.location='laptops.php';
-          </script>";
+       $_SESSION['flash'] = ['message' => 'Laptop updated successfully.', 'type' => 'success'];
+    header("Location: laptops.php");
+    exit;
 }
-
 include("../includes/header.php");
 
 ?>
@@ -92,34 +93,19 @@ include("../includes/header.php");
 
             <div class="d-flex justify-content-between align-items-center mb-4">
 
-                <div>
+                                                <div>
 
                     <h2 class="fw-bold">Edit Laptop</h2>
 
-                    <nav>
-
-                        <ol class="breadcrumb">
-
-                            <li class="breadcrumb-item">
-                                <a href="dashboard.php">Dashboard</a>
-                            </li>
-
-                            <li class="breadcrumb-item">
-                                <a href="laptops.php">Laptops</a>
-                            </li>
-
-                            <li class="breadcrumb-item active">
-                                Edit Laptop
-                            </li>
-
-                        </ol>
-
-                    </nav>
-
                 </div>
+
+                <button onclick="history.back()" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back
+                </button>
 
             </div>
 <form method="POST" action="">
+        <?= csrf_field() ?>
 
                         <div class="row">
 
@@ -265,8 +251,8 @@ include("../includes/header.php");
                             <!-- Graphics -->
 
                             <div class="col-md-6 mb-3">
-
-                                <label class="form-label">
+                                        
+                               <label class="form-label">
                                     Graphics Card
                                 </label>
 

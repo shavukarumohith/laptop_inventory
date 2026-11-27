@@ -1,0 +1,101 @@
+body.dark-mode {
+    background: red !important;
+}
+/* Dark mode overrides */
+body.dark-mode {
+    background: #121826 !important;
+    color: #e0e0e0;
+}
+
+body.dark-mode .main-content {
+    background: #121826;
+}
+
+body.dark-mode .navbar {
+    background: #1a2236 !important;
+}
+
+body.dark-mode .navbar h4 {
+    color: #6ea8fe !important;
+}
+
+body.dark-mode .card,
+body.dark-mode .dashboard-card {
+    background: #1a2236;
+    color: #e0e0e0;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+body.dark-mode .table {
+    color: #e0e0e0;
+}
+
+body.dark-mode .table th {
+    background: #232d45 !important;
+    color: #e0e0e0;
+}
+
+body.dark-mode .table td {
+    border-color: #2c3650;
+}
+
+body.dark-mode .table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: #1e2740;
+    color: #e0e0e0;
+}
+
+body.dark-mode .form-control,
+body.dark-mode .form-select {
+    background: #232d45;
+    color: #e0e0e0;
+    border-color: #3a4664;
+}
+
+body.dark-mode .form-control::placeholder {
+    color: #8a93ab;
+}
+
+body.dark-mode .form-label,
+body.dark-mode .text-secondary,
+body.dark-mode .text-muted,
+body.dark-mode h2,
+body.dark-mode h4,
+body.dark-mode h5,
+body.dark-mode p,
+body.dark-mode span,
+body.dark-mode label {
+    color: #cfd6e6 !important;
+}
+
+body.dark-mode .btn-light {
+    background: #232d45;
+    color: #e0e0e0;
+    border-color: #3a4664;
+}
+
+body.dark-mode .dropdown-menu {
+    background: #1a2236;
+}
+
+body.dark-mode .dropdown-item {
+    color: #e0e0e0;
+}
+
+body.dark-mode .dropdown-item:hover {
+    background: #232d45;
+    color: #ffffff;
+}
+
+#themeToggle {
+    border-radius: 50px;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+}
+
+#themeToggle:hover {
+    transform: rotate(20deg);
+}

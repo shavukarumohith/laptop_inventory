@@ -1,5 +1,7 @@
+<?php include("../includes/auth.php"); ?>
 <?php
 include("../config/database.php");
+require_once("../includes/csrf.php");
 include("../includes/header.php");
 
 // Fetch all laptops
@@ -11,7 +13,7 @@ $status = $_GET['status'] ?? '';
 $search = $_GET['search'] ?? '';
 $status = $_GET['status'] ?? '';
 
-$limit = 10;
+$limit = 3;
 
 $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
 
@@ -21,8 +23,8 @@ if ($page < 1) {
 
 $offset = ($page - 1) * $limit;
 
-$sql = "SELECT * FROM laptops WHERE 1";
-$countSql = "SELECT COUNT(*) FROM laptops WHERE 1";
+$sql = "SELECT * FROM laptops WHERE deleted_at IS NULL";
+$countSql = "SELECT COUNT(*) FROM laptops WHERE deleted_at IS NULL";
 
 $params = [];
 
@@ -67,6 +69,10 @@ $sql .= " ORDER BY id DESC LIMIT $limit OFFSET $offset";
 $stmt = $conn->prepare($sql);
 $stmt->execute($params);
 
+$totalLaptopsAll = $conn->query("SELECT COUNT(*) FROM laptops WHERE deleted_at IS NULL")->fetchColumn();
+$inUseLaptops = $conn->query("SELECT COUNT(*) FROM laptops WHERE deleted_at IS NULL AND status = 'Assigned'")->fetchColumn();
+$freeLaptops = $conn->query("SELECT COUNT(*) FROM laptops WHERE deleted_at IS NULL AND status = 'Available'")->fetchColumn();
+
 $laptops = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
@@ -80,39 +86,59 @@ $laptops = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         <div class="container-fluid mt-4">
 
-            <div class="d-flex justify-content-between align-items-center mb-4">
-
-                <div>
-
-                    <h2 class="fw-bold">Laptop Management</h2>
-
-                    <nav>
-
-                        <ol class="breadcrumb">
-
-                            <li class="breadcrumb-item">
-                                <a href="dashboard.php">Dashboard</a>
-                            </li>
-
-                            <li class="breadcrumb-item active">
-                                Laptops
-                            </li>
-
-                        </ol>
-
-                    </nav>
-
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm" style="background:#eef2ff; color:#3b4faa;">
+                <div class="card-body">
+                    <h6>Total Laptops</h6>
+                    <h2><?= $totalLaptopsAll ?></h2>
                 </div>
-
-                <a href="add-laptop.php" class="btn btn-primary">
-
-                    <i class="bi bi-plus-circle"></i>
-
-                    Add Laptop
-
-                </a>
-
             </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm" style="background:#fff8e6; color:#b8860b;">
+                <div class="card-body">
+                    <h6>In Use (Assigned)</h6>
+                    <h2><?= $inUseLaptops ?></h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm" style="background:#eafaf1; color:#1e8a5f;">
+                <div class="card-body">
+                    <h6>Free (Available)</h6>
+                    <h2><?= $freeLaptops ?></h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+
+    <!-- Left: Heading -->
+        <div>
+
+        <h2 class="fw-bold mb-1">
+            Laptop Management
+        </h2>
+
+    </div>
+
+    <!-- Right: Buttons -->
+    <div class="d-flex flex-column align-items-end gap-2">
+
+        <!-- Add Laptop -->
+        <a href="add-laptop.php" class="btn btn-primary">
+
+            <i class="bi bi-plus-circle"></i>
+            Add Laptop
+
+        </a>
+
+        
+    </div>
+
+</div>
             <!-- #### -->
             <div class="card shadow-sm">
 
@@ -202,13 +228,14 @@ $laptops = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             <thead class="table-primary">
 
-                <tr>
+                                <tr>
 
                     <!-- <th>ID</th> -->
-                     <th>#</th>
+                     <th>S.No</th>
                     <th>Serial Number</th>
                     <th>Manufacturer</th>
                     <th>Model</th>
+                    <th>Photo</th>
                     <th>Location</th>
                     <th>Status</th>
                     <th>Action</th>
@@ -220,7 +247,7 @@ $laptops = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <tbody>
 
 <?php
-$sr = ($page - 1) * $limit + 1;
+$sr = 1;
 ?>
 
 <?php foreach($laptops as $row): ?>
@@ -230,11 +257,31 @@ $sr = ($page - 1) * $limit + 1;
                     <!-- <td><?= $row['id']; ?></td> -->
                      <td><?= $sr++; ?></td>
 
-                    <td><?= htmlspecialchars($row['serial_number']); ?></td>
+                    <td><a href="view-laptop.php?id=<?= (int)$row['id']; ?>" class="fw-semibold text-decoration-none"><?= htmlspecialchars($row['serial_number']); ?></a></td>
 
                     <td><?= htmlspecialchars($row['manufacturer']); ?></td>
 
-                    <td><?= htmlspecialchars($row['model']); ?></td>
+                                        <td><?= htmlspecialchars($row['model']); ?></td>
+
+                    <td>
+                        <?php if (!empty($row['image_front'])): ?>
+                            <a href="../assets/uploads/laptops/<?= htmlspecialchars($row['image_front']) ?>" target="_blank">
+                                <img src="../assets/uploads/laptops/<?= htmlspecialchars($row['image_front']) ?>"
+                                     style="height: 40px; width: 40px; object-fit: cover; border-radius: 6px; margin-right: 4px;">
+                            </a>
+                        <?php endif; ?>
+
+                        <?php if (!empty($row['image_back'])): ?>
+                            <a href="../assets/uploads/laptops/<?= htmlspecialchars($row['image_back']) ?>" target="_blank">
+                                <img src="../assets/uploads/laptops/<?= htmlspecialchars($row['image_back']) ?>"
+                                     style="height: 40px; width: 40px; object-fit: cover; border-radius: 6px;">
+                            </a>
+                        <?php endif; ?>
+
+                        <?php if (empty($row['image_front']) && empty($row['image_back'])): ?>
+                            <span class="text-muted">—</span>
+                        <?php endif; ?>
+                    </td>
 
                     <td><?= htmlspecialchars($row['location']); ?></td>
 
@@ -271,6 +318,10 @@ $sr = ($page - 1) * $limit + 1;
                             <i class="bi bi-pencil-square"></i>
 
                         </button> -->
+                        <a href="view-laptop.php?id=<?= (int)$row['id']; ?>" class="btn btn-info btn-sm text-white" title="View details &amp; history">
+    <i class="bi bi-eye"></i>
+</a>
+
                         <a href="edit-laptop.php?id=<?= $row['id']; ?>" class="btn btn-warning btn-sm">
 
     <i class="bi bi-pencil-square"></i>
@@ -282,13 +333,14 @@ $sr = ($page - 1) * $limit + 1;
                             <i class="bi bi-trash"></i>
 
                         </button> -->
-                        <a href="delete-laptop.php?id=<?= $row['id']; ?>"
-   class="btn btn-danger btn-sm"
-   onclick="return confirm('Are you sure you want to delete this laptop?');">
-
-    <i class="bi bi-trash"></i>
-
-</a>
+                       <form action="delete-laptop.php" method="POST" style="display:inline"
+      onsubmit="return confirmDelete(this, 'Are you sure you want to delete this laptop?');">
+    <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+    <?= csrf_field() ?>
+    <button type="submit" class="btn btn-danger btn-sm">
+        <i class="bi bi-trash"></i>
+    </button>
+</form>
 
                     </td>
 
@@ -301,7 +353,7 @@ $sr = ($page - 1) * $limit + 1;
         </table>
         <nav class="mt-4">
 
-    <ul class="pagination justify-content-center">
+        <ul class="pagination justify-content-end">
 
         <?php if($page > 1): ?>
 

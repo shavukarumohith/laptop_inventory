@@ -1,14 +1,16 @@
+<?php include("../includes/auth.php"); ?>
 <?php
 
 include("../config/database.php");
 include("../includes/header.php");
+require_once("../includes/csrf.php");
 
 // Search & Filter
 $search = $_GET['search'] ?? '';
 $status = $_GET['status'] ?? '';
 
 // Pagination
-$limit = 10;
+$limit = 3;
 $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
 
 if ($page < 1) {
@@ -18,8 +20,8 @@ if ($page < 1) {
 $offset = ($page - 1) * $limit;
 
 // SQL Query
-$sql = "SELECT * FROM users WHERE 1";
-$countSql = "SELECT COUNT(*) FROM users WHERE 1";
+$sql = "SELECT * FROM users WHERE deleted_at IS NULL";
+$countSql = "SELECT COUNT(*) FROM users WHERE deleted_at IS NULL";
 
 $params = [];
 
@@ -61,6 +63,20 @@ $sql .= " ORDER BY id DESC LIMIT $limit OFFSET $offset";
 $stmt = $conn->prepare($sql);
 $stmt->execute($params);
 
+$totalEmployees = $conn->query("SELECT COUNT(*) FROM users WHERE deleted_at IS NULL AND status = 'Active'")->fetchColumn();
+$assignedEmployees = $conn->query("
+    SELECT COUNT(DISTINCT a.user_id)
+    FROM assignments a
+    INNER JOIN laptops l ON a.laptop_id = l.id
+    WHERE l.status = 'Assigned'
+      AND a.id = (
+          SELECT MAX(a2.id)
+          FROM assignments a2
+          WHERE a2.laptop_id = a.laptop_id
+      )
+")->fetchColumn();
+$unassignedEmployees = $totalEmployees - $assignedEmployees;
+
 $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 ?>
@@ -73,27 +89,39 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <?php include("../includes/navbar.php"); ?>
 
 <div class="container-fluid mt-4">
+
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm" style="background:#eef2ff; color:#3b4faa;">
+                <div class="card-body">
+                    <h6>Total Active Employees</h6>
+                    <h2><?= $totalEmployees ?></h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm" style="background:#fff8e6; color:#b8860b;">
+                <div class="card-body">
+                    <h6>With Laptop Assigned</h6>
+                    <h2><?= $assignedEmployees ?></h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm" style="background:#eafaf1; color:#1e8a5f;">
+                <div class="card-body">
+                    <h6>Without a Laptop</h6>
+                    <h2><?= $unassignedEmployees ?></h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="d-flex justify-content-between align-items-center mb-4">
 
 <div>
 
 <h2 class="fw-bold">Users Management</h2>
-
-<nav>
-
-<ol class="breadcrumb">
-
-<li class="breadcrumb-item">
-<a href="dashboard.php">Dashboard</a>
-</li>
-
-<li class="breadcrumb-item active">
-Users
-</li>
-
-</ol>
-
-</nav>
 
 </div>
 
@@ -104,6 +132,8 @@ Users
 Add User
 
 </a>
+
+
 
 </div>
 <div class="card shadow-sm">
@@ -137,9 +167,15 @@ class="form-select">
 
 <option value="">All Status</option>
 
-<option value="Active">Active</option>
+<option value="Active"
+    <?= ($status === 'Active') ? 'selected' : ''; ?>>
+    Active
+</option>
 
-<option value="Inactive">Inactive</option>
+<option value="Inactive"
+    <?= ($status === 'Inactive') ? 'selected' : ''; ?>>
+    Inactive
+</option>
 
 </select>
 
@@ -183,11 +219,12 @@ Reset
 
                 <tr>
 
-                    <th>#</th>
-                    <th>Employee ID</th>
-                    <th>Employee Name</th>
+                    <th>S.No</th>
+<th>ID</th>
+                    <th>Name</th>
                     <th>Department</th>
                     <th>Designation</th>
+<th>Type</th>
                     <th>Email</th>
                     <th>Phone</th>
                     <th>Status</th>
@@ -200,7 +237,7 @@ Reset
             <tbody>
 
 <?php
-$sr = ($page - 1) * $limit + 1;
+$sr = 1;
 ?>
 
 <?php foreach($users as $row): ?>
@@ -216,6 +253,8 @@ $sr = ($page - 1) * $limit + 1;
 <td><?= htmlspecialchars($row['department']); ?></td>
 
 <td><?= htmlspecialchars($row['designation']); ?></td>
+
+<td><?= !empty($row['employment_type']) ? htmlspecialchars($row['employment_type']) : '—'; ?></td>
 
 <td><?= htmlspecialchars($row['email']); ?></td>
 
@@ -249,15 +288,14 @@ class="btn btn-warning btn-sm">
 
 </a>
 
-<a href="delete-user.php?id=<?= $row['id']; ?>"
-
-class="btn btn-danger btn-sm"
-
-onclick="return confirm('Delete this user?');">
-
-<i class="bi bi-trash"></i>
-
-</a>
+<form action="delete-user.php" method="POST" style="display:inline"
+      onsubmit="return confirmDelete(this, 'Delete this user?');">
+    <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+    <?= csrf_field() ?>
+    <button type="submit" class="btn btn-danger btn-sm">
+        <i class="bi bi-trash"></i>
+    </button>
+</form>
 
 </td>
 
@@ -276,7 +314,7 @@ onclick="return confirm('Delete this user?');">
 
 <nav>
 
-<ul class="pagination justify-content-center mb-0">
+<ul class="pagination justify-content-end mb-0">
 
 <?php if($page>1): ?>
 

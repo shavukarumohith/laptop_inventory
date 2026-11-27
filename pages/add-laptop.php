@@ -1,6 +1,9 @@
+<?php include("../includes/auth.php"); ?>
 <?php
 
 include("../config/database.php");
+require_once("../includes/csrf.php");
+csrf_verify();
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
@@ -18,24 +21,79 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $status = $_POST['status'];
     $remarks = trim($_POST['remarks']);
 
-    if (empty($serial_number)) {
 
-        echo "<script>alert('Serial Number is Required');</script>";
+    /* Handle Image Uploads */
+    $uploadDir = "../assets/uploads/laptops/";
+    $allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    $image_front_filename = null;
+    $image_back_filename = null;
+
+    if (!empty($_FILES['image_front']['name'])) {
+
+        if (!in_array($_FILES['image_front']['type'], $allowedTypes)) {
+            $_SESSION['flash'] = ['message' => 'Front photo must be JPG, PNG, or WEBP.', 'type' => 'error'];
+            header("Location: add-laptop.php");
+            exit;
+        }
+
+        $ext = pathinfo($_FILES['image_front']['name'], PATHINFO_EXTENSION);
+        $image_front_filename = 'front_' . uniqid() . '.' . $ext;
+        move_uploaded_file($_FILES['image_front']['tmp_name'], $uploadDir . $image_front_filename);
+    }
+
+    if (!empty($_FILES['image_back']['name'])) {
+
+        if (!in_array($_FILES['image_back']['type'], $allowedTypes)) {
+            $_SESSION['flash'] = ['message' => 'Back photo must be JPG, PNG, or WEBP.', 'type' => 'error'];
+            header("Location: add-laptop.php");
+            exit;
+        }
+
+        $ext = pathinfo($_FILES['image_back']['name'], PATHINFO_EXTENSION);
+        $image_back_filename = 'back_' . uniqid() . '.' . $ext;
+        move_uploaded_file($_FILES['image_back']['tmp_name'], $uploadDir . $image_back_filename);
+    }
+
+    
+
+
+            if (empty($serial_number)) {
+
+        $_SESSION['flash'] = ['message' => 'Serial Number is required.', 'type' => 'error'];
+        header("Location: add-laptop.php");
+        exit;
+
+       } elseif ((function () use ($conn, $serial_number, &$existingLaptop) {
+                    $check = $conn->prepare("SELECT id, deleted_at FROM laptops WHERE serial_number = ?");
+                    $check->execute([$serial_number]);
+                    $existingLaptop = $check->fetch(PDO::FETCH_ASSOC);
+                    return $existingLaptop;
+               })()) {
+
+                $_SESSION['flash'] = [
+                    'message' => !empty($existingLaptop['deleted_at'])
+                        ? 'A laptop with this Serial Number is in the Recycle Bin. Restore it from the Recycle Bin instead.'
+                        : 'A laptop with this Serial Number already exists.',
+                    'type' => 'error'
+                ];
+        header("Location: add-laptop.php");
+        exit;
 
     } else {
 
-        $sql = "INSERT INTO laptops
+                $sql = "INSERT INTO laptops
         (serial_number, manufacturer, model, processor, ram, storage, graphics,
-        operating_system, purchase_date, warranty_expiry, location, status, remarks)
+        operating_system, purchase_date, warranty_expiry, location, status, remarks,
+        image_front, image_back)
 
         VALUES
-        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try {
 
             $stmt = $conn->prepare($sql);
 
-            $stmt->execute([
+                       $stmt->execute([
                 $serial_number,
                 $manufacturer,
                 $model,
@@ -48,18 +106,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $warranty_expiry,
                 $location,
                 $status,
-                $remarks
+                $remarks,
+                $image_front_filename,
+                $image_back_filename
             ]);
+                        $_SESSION['flash'] = ['message' => 'Laptop added successfully.', 'type' => 'success'];
+            header("Location: laptops.php");
+            exit;
 
-            echo "<script>
-                    alert('Laptop Added Successfully');
-                    window.location='laptops.php';
-                  </script>";
+               } catch (PDOException $e) {
 
-        } catch (PDOException $e) {
-
-            echo "<h3>Database Error:</h3>";
-            echo $e->getMessage();
+            error_log("Add Laptop Error: " . $e->getMessage());
+            $_SESSION['flash'] = ['message' => 'Something went wrong while saving. Please try again.', 'type' => 'error'];
+            header("Location: add-laptop.php");
+            exit;
 
         }
 
@@ -84,25 +144,13 @@ include("../includes/header.php");
 
             <!-- Page Title -->
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <div>
+                                <div>
                     <h2 class="fw-bold">Add Laptop</h2>
-
-                    <nav>
-                        <ol class="breadcrumb">
-                            <li class="breadcrumb-item">
-                                <a href="dashboard.php">Dashboard</a>
-                            </li>
-
-                            <li class="breadcrumb-item">
-                                <a href="laptops.php">Laptops</a>
-                            </li>
-
-                            <li class="breadcrumb-item active">
-                                Add Laptop
-                            </li>
-                        </ol>
-                    </nav>
                 </div>
+
+                <button onclick="history.back()" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back
+                </button>
             </div>
 
             <div class="card shadow-sm">
@@ -117,8 +165,10 @@ include("../includes/header.php");
                 </div>
 
                 <div class="card-body">
+                    
 
-                    <form method="POST" action="">
+                    <form method="POST" action="" enctype="multipart/form-data">
+    <?= csrf_field() ?>
 
                         <div class="row">
 
@@ -382,7 +432,7 @@ include("../includes/header.php");
 
                             </div>
 
-                            <!-- Remarks -->
+                                                        <!-- Remarks -->
 
                             <div class="col-12 mb-3">
 
@@ -390,39 +440,67 @@ include("../includes/header.php");
                                     Remarks
                                 </label>
 
-                                <!-- <textarea
-                                    class="form-control"
-                                    rows="4"
-                                    placeholder="Additional Information"></textarea> -->
-
                                     <textarea
                                     name="remarks"
                                     class="form-control"
                                     rows="4"
                                     placeholder="Additional Information"></textarea>
+
+                            </div>
+
+                            <!-- Front Photo -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    Laptop Photo (Front)
+                                </label>
+
+                                <input
+                                    type="file"
+                                    name="image_front"
+                                    class="form-control"
+                                    accept="image/*">
+
+                            </div>
+
+                            <!-- Back Photo -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    Laptop Photo (Back)
+                                </label>
+
+                                <input
+                                    type="file"
+                                    name="image_back"
+                                    class="form-control"
+                                    accept="image/*">
+
                             </div>
 
                         </div>
 
-                        <div class="text-end">
+<div class="text-end">
 
-                            <button type="reset" class="btn btn-secondary">
+    <button type="reset" class="btn btn-secondary">
 
-                                <i class="bi bi-arrow-clockwise"></i>
+        <i class="bi bi-arrow-clockwise"></i>
 
-                                Reset
+        Reset
 
-                            </button>
+    </button>
 
-                            <button type="submit" class="btn btn-primary">
+    <button type="submit" class="btn btn-primary">
 
-                                <i class="bi bi-save"></i>
+        <i class="bi bi-save"></i>
 
-                                Save Laptop
+        Save Laptop
 
-                            </button>
+    </button>
 
-                        </div>
+</div>
 
                     </form>
 

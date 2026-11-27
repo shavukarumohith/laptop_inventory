@@ -1,0 +1,20 @@
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local database exports (may contain real employee data)
+database/*.sql
+
+# Uploaded laptop photographs and documents
+assets/uploads/*
+!assets/uploads/.gitkeep
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Operating system files
+.DS_Store
+Thumbs.db
