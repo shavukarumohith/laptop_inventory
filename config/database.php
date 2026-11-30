@@ -18,16 +18,17 @@ if (file_exists($localConfigPath)) {
     }
 }
 
-$host     = $config['host'];
-$port     = $config['port'];
-$dbname   = $config['dbname'];
-$username = $config['username'];
-$password = $config['password'];
+$host     = trim((string) $config['host']);
+$port     = trim((string) $config['port']);
+$dbname   = trim((string) $config['dbname']);
+$username = trim((string) $config['username']);
+$password = (string) $config['password'];
 
 try {
     // Create PDO Connection
+    $dsn = "mysql:host=$host;" . ($port !== '' ? "port=$port;" : '') . "dbname=$dbname;charset=utf8";
     $conn = new PDO(
-        "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8",
+        $dsn,
         $username,
         $password
     );
@@ -36,5 +37,6 @@ try {
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch (PDOException $e) {
     error_log("Database Connection Failed: " . $e->getMessage());
-    die("Database Connection Failed. Please check your configuration.");
+    $configHint = file_exists($localConfigPath) ? '' : ' (config/database.local.php not found; using defaults)';
+    die("Database Connection Failed" . $configHint . ": " . htmlspecialchars($e->getMessage()));
 }
