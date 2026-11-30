@@ -1,0 +1,50 @@
+name: Deploy to InfinityFree
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  ftp-deploy:
+    name: FTP Deploy to InfinityFree
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create production database config from secrets
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+        run: |
+          php -r '
+          $cfg = [
+              "host"     => getenv("DB_HOST"),
+              "port"     => "3306",
+              "dbname"   => getenv("DB_NAME"),
+              "username" => getenv("DB_USER"),
+              "password" => getenv("DB_PASS"),
+          ];
+          file_put_contents("config/database.local.php", "<?php\nreturn " . var_export($cfg, true) . ";\n");
+          '
+
+      - name: Sync files to InfinityFree via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /htdocs/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/README.md
+            **/database/**
+            **/config/database.local.example.php
+            **/assets/uploads/laptops/**

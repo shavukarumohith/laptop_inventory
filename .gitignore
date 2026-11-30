@@ -1,8 +1,8 @@
-
 # Environment and secrets
 .env
 .env.*
 !.env.example
+config/database.local.php
 
 # Local database exports (may contain real employee data)
 database/*.sql
@@ -10,6 +10,9 @@ database/*.sql
 # Uploaded laptop photographs and documents
 assets/uploads/*
 !assets/uploads/.gitkeep
+!assets/uploads/laptops/
+assets/uploads/laptops/*
+!assets/uploads/laptops/.gitkeep
 
 # Logs and temporary files
 *.log

@@ -24,6 +24,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     /* Handle Image Uploads */
     $uploadDir = "../assets/uploads/laptops/";
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0755, true);
+    }
     $allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
     $image_front_filename = null;
     $image_back_filename = null;
